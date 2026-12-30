@@ -1,0 +1,56 @@
+body {
+    background-color: #080808;
+    background-image:
+        radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.13) 0%, transparent 45%),
+        linear-gradient(to bottom, #000000 0%, #0a0a0a 40%, #080808 100%);
+    background-attachment: fixed;
+    color: #ffffff;
+}
+
+.netflix-card {
+    background: #111111;
+    border: 1px solid rgba(250, 204, 21, 0.14);
+    box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.9);
+}
+
+.netflix-billboard {
+    background: linear-gradient(105deg, rgba(10, 10, 10, 0.97) 40%, rgba(250, 204, 21, 0.12) 100%);
+    border: 1px solid rgba(250, 204, 21, 0.22);
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95);
+}
+
+.netflix-pick-card {
+    background: linear-gradient(180deg, rgba(22, 22, 22, 0.95) 0%, rgba(10, 10, 10, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.netflix-pick-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: rgba(250, 204, 21, 0.75);
+    box-shadow: 0 14px 30px -10px rgba(250, 204, 21, 0.28);
+}
+
+.tab-active {
+    color: #FACC15 !important;
+    border-bottom: 3px solid #FACC15 !important;
+    font-weight: 700;
+}
+
+.progress-bar-fill {
+    transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #080808; }
+::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #FACC15; }

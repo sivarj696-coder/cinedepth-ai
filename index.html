@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineDepth AI — Yellow & Black Cinema Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Black+Ops+One&family=Cinzel:wght@600;700;800&family=Cinzel+Decorative:wght@700;900&family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Tamil:wght@700;800&family=Orbitron:wght@700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Bebas Neue', 'sans-serif'],
+                    },
+                    colors: {
+                        netflix: {
+                            red: '#E50914',
+                            redHover: '#F40612',
+                            bg: '#141414',
+                            surface: '#181818',
+                            match: '#46d369',
+                        }
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(14px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#FACC15]/40 selection:text-black">
+
+    <!-- Top Navbar -->
+    <header class="w-full bg-gradient-to-b from-black/95 via-[#0a0a0a]/90 to-[#0a0a0a]/75 backdrop-blur-md sticky top-0 z-40 border-b border-yellow-400/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-8">
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetApp()">
+                    <span class="font-display text-3xl tracking-wider text-[#FACC15] leading-none">CINEDEPTH</span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest bg-[#FACC15] text-black px-1.5 py-0.5 rounded-sm">AI</span>
+                    <span class="hidden sm:inline-flex items-center gap-2 text-[11px] text-zinc-400 border-l border-white/15 pl-2.5 ml-0.5">
+                        <img src="logo.png" alt="Siva Script and Cuts Logo" class="w-7 h-7 rounded-full object-contain shrink-0">
+                        <span>Idea by <span class="text-[#FACC15] font-semibold">Siva Script and Cuts</span></span>
+                    </span>
+                </div>
+                <nav class="hidden md:flex items-center gap-6 text-sm text-zinc-300">
+                    <button type="button" onclick="resetApp()" class="text-white font-semibold hover:text-zinc-200 transition cursor-pointer">Home</button>
+                </nav>
+            </div>
+            <div class="flex items-center gap-3">
+                <button
+                    type="button"
+                    onclick="openApiKeyModal()"
+                    id="apiKeyStatusBtn"
+                    class="flex items-center gap-2 text-xs text-zinc-200 hover:text-white bg-white/10 hover:bg-white/15 px-3.5 py-1.5 rounded-md border border-white/10 transition cursor-pointer"
+                >
+                    <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="apiStatusText">Demo Mode • Set Key</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
+
+        <!-- Billboard Search Header -->
+        <section class="max-w-4xl mx-auto text-center mb-8">
+            <p class="text-xs font-bold uppercase tracking-[0.25em] text-[#FACC15] mb-2">Unlimited Cinema Breakdowns</p>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3">
+                Every Theme. Every Layer. <span class="text-[#FACC15]">Decoded.</span>
+            </h2>
+            <p class="text-zinc-400 text-sm sm:text-base max-w-2xl mx-auto">
+                Search any movie to stream a deep AI breakdown—theme, hidden symbolism, plot, BGM, trailer, and OTT links.
+            </p>
+        </section>
+
+        <!-- Search & Filters Bar -->
+        <section class="netflix-card rounded-xl p-4 sm:p-5 max-w-4xl mx-auto mb-8">
+            <form id="analyzeForm" class="space-y-3.5">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-5 h-5 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input
+                            type="text"
+                            id="movieInput"
+                            placeholder="Search movie title (e.g., Vada Chennai, Vikram, Interstellar)..."
+                            class="w-full bg-[#080808] border border-white/15 focus:border-[#FACC15] rounded-md pl-12 pr-4 py-3 text-white placeholder-zinc-500 outline-none transition text-sm sm:text-base"
+                            required
+                        >
+                    </div>
+                    <button
+                        type="submit"
+                        id="analyzeBtn"
+                        class="bg-[#FACC15] hover:bg-[#EAB308] text-black font-extrabold px-7 py-3 rounded-md flex items-center justify-center gap-2 transition shadow-lg shadow-[#FACC15]/20 active:scale-[0.98] whitespace-nowrap cursor-pointer"
+                    >
+                        <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                        <span>Analyze</span>
+                    </button>
+                </div>
+
+                <!-- Filters Row -->
+                <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-white/10">
+                    <div class="flex items-center gap-2">
+                        <label for="industryFilter" class="text-xs text-zinc-400 font-medium">Industry:</label>
+                        <select id="industryFilter" class="bg-[#181818] border border-white/10 rounded px-3 py-1.5 text-xs text-white outline-none focus:border-[#FACC15] cursor-pointer">
+                            <option value="All">All Industries</option>
+                            <option value="Kollywood (Tamil)">Kollywood (Tamil)</option>
+                            <option value="Bollywood (Hindi)">Bollywood (Hindi)</option>
+                            <option value="Hollywood (English)">Hollywood (English)</option>
+                            <option value="Mollywood (Malayalam)">Mollywood (Malayalam)</option>
+                            <option value="Tollywood (Telugu)">Tollywood (Telugu)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="toneFilter" class="text-xs text-zinc-400 font-medium">Tone:</label>
+                        <select id="toneFilter" class="bg-[#181818] border border-white/10 rounded px-3 py-1.5 text-xs text-white outline-none focus:border-[#FACC15] cursor-pointer">
+                            <option value="English">English</option>
+                            <option value="Tanglish (Tamil written in English, fun & expressive)">Tanglish</option>
+                            <option value="Tamil (தமிழ்)">தமிழ் (Tamil)</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Horizontal Row: Trending / Quick Picks -->
+        <section class="max-w-6xl mx-auto mb-10">
+            <h3 class="text-sm sm:text-base font-bold text-zinc-200 mb-3 flex items-center gap-2">
+                <span class="w-1 h-4 bg-[#FACC15] rounded-full"></span>
+                Trending Breakdowns
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <button type="button" onclick="quickPick('Vada Chennai', 'Kollywood (Tamil)')" class="netflix-pick-card rounded-lg p-3.5 text-left cursor-pointer group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#FACC15] text-black px-1.5 py-0.5 rounded-sm">TOP 1</span>
+                        <span class="text-[11px] text-[#FACC15] font-semibold">9.4 Score</span>
+                    </div>
+                    <p class="font-display text-2xl tracking-wide text-white group-hover:text-[#FACC15] transition">VADA CHENNAI</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">Kollywood • Crime Epic</p>
+                </button>
+                <button type="button" onclick="quickPick('Vikram', 'Kollywood (Tamil)')" class="netflix-pick-card rounded-lg p-3.5 text-left cursor-pointer group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white px-1.5 py-0.5 rounded-sm">LCU</span>
+                        <span class="text-[11px] text-[#FACC15] font-semibold">9.1 Score</span>
+                    </div>
+                    <p class="font-display text-2xl tracking-wide text-white group-hover:text-[#FACC15] transition">VIKRAM</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">Kollywood • Action Thriller</p>
+                </button>
+                <button type="button" onclick="quickPick('Interstellar', 'Hollywood (English)')" class="netflix-pick-card rounded-lg p-3.5 text-left cursor-pointer group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white px-1.5 py-0.5 rounded-sm">IMAX</span>
+                        <span class="text-[11px] text-[#FACC15] font-semibold">9.6 Score</span>
+                    </div>
+                    <p class="font-display text-2xl tracking-wide text-white group-hover:text-[#FACC15] transition">INTERSTELLAR</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">Hollywood • Sci-Fi</p>
+                </button>
+                <button type="button" onclick="quickPick('Kaithi', 'Kollywood (Tamil)')" class="netflix-pick-card rounded-lg p-3.5 text-left cursor-pointer group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-white/15 text-white px-1.5 py-0.5 rounded-sm">NO SONGS</span>
+                        <span class="text-[11px] text-[#FACC15] font-semibold">9.2 Score</span>
+                    </div>
+                    <p class="font-display text-2xl tracking-wide text-white group-hover:text-[#FACC15] transition">KAITHI</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">Kollywood • One-Night</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Error Alert Box -->
+        <div id="errorBox" class="hidden max-w-4xl mx-auto mb-8 p-4 rounded-lg bg-[#FACC15]/10 border border-[#FACC15]/40 text-yellow-100 flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-[#FACC15] shrink-0 mt-0.5"></i>
+            <div class="text-sm flex-1">
+                <p class="font-semibold text-white">Analysis Failed</p>
+                <p id="errorMessage" class="text-zinc-300 mt-0.5">Something went wrong. Please try again.</p>
+            </div>
+            <button onclick="hideError()" class="text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <!-- Demo Notice Banner -->
+        <div id="demoNotice" class="hidden max-w-6xl mx-auto mb-6 p-3.5 rounded-lg bg-white/5 border border-yellow-400/20 text-zinc-200 flex items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="info" class="w-4 h-4 text-[#FACC15] shrink-0"></i>
+                <span>Showing preloaded demo analysis. Add your Gemini API key to analyze <strong>any</strong> movie live.</span>
+            </div>
+            <button type="button" onclick="openApiKeyModal()" class="px-3 py-1 rounded bg-[#FACC15] hover:bg-[#EAB308] text-black font-bold whitespace-nowrap transition cursor-pointer">
+                Add Key
+            </button>
+        </div>
+
+        <!-- Loading State -->
+        <section id="loadingState" class="hidden max-w-4xl mx-auto py-16 text-center">
+            <div class="relative w-16 h-16 mx-auto mb-5">
+                <div class="absolute inset-0 rounded-full border-4 border-white/10"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-t-[#FACC15] border-r-transparent border-b-transparent border-l-transparent animate-spin"></div>
+            </div>
+            <h3 class="text-xl text-white font-bold mb-1.5" id="loadingTitle">Loading Title...</h3>
+            <p class="text-sm text-zinc-400" id="loadingSubtitle">Dissecting themes, symbolism, BGM layers, and theater-worthy moments.</p>
+        </section>
+
+        <!-- Results Dashboard (Netflix Title Billboard) -->
+        <section id="resultsSection" class="hidden max-w-6xl mx-auto space-y-6 animate-fade-in-up">
+
+            <!-- 1) Netflix Featured Billboard Card -->
+            <div class="netflix-billboard rounded-xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 max-w-4xl">
+                        <!-- Movie Poster -->
+                        <div class="w-36 sm:w-44 aspect-[2/3] rounded-md overflow-hidden border border-yellow-400/25 shadow-2xl bg-[#080808] shrink-0 relative flex items-center justify-center">
+                            <img id="resPoster" src="" alt="Movie Poster" class="w-full h-full object-cover hidden">
+                            <div id="resPosterFallback" class="flex flex-col items-center justify-center text-center p-3 gap-2">
+                                <i data-lucide="film" class="w-8 h-8 text-[#FACC15]"></i>
+                                <span id="resPosterFallbackTitle" class="text-[11px] font-semibold text-zinc-400 line-clamp-2">Poster</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <!-- Match + Metadata Row -->
+                            <div class="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
+                                <span class="text-[#FACC15] font-bold">98% Match</span>
+                                <span id="resYear" class="text-zinc-300">2018</span>
+                                <span id="resIndustry" class="px-2 py-0.5 rounded-sm border border-yellow-400/30 text-zinc-200 text-[11px]">Kollywood</span>
+                                <span id="resGenre" class="px-2 py-0.5 rounded-sm bg-white/10 text-zinc-200 text-[11px]">Crime Drama</span>
+                            </div>
+
+                            <!-- Stylized Movie Title -->
+                            <h2 id="resTitle" class="text-4xl sm:text-6xl font-bold tracking-tight leading-none">Movie Title</h2>
+
+                            <p class="text-sm text-zinc-300">
+                                <span class="text-zinc-500">Director:</span> <span id="resDirector" class="text-white font-medium">Director Name</span>
+                                <span class="mx-2 text-zinc-600">•</span>
+                                <span class="text-zinc-500">Music:</span> <span id="resComposer" class="text-white font-medium">Composer</span>
+                            </p>
+
+                            <p id="resHook" class="text-sm sm:text-base text-zinc-200 leading-relaxed max-w-2xl">
+                                "A punchy one-line hook goes here."
+                            </p>
+
+                            <!-- Hashtags -->
+                            <div id="resTags" class="flex flex-wrap gap-2 pt-1"></div>
+
+                            <!-- Action Row: Trailer + OTT Links -->
+                            <div id="resOttContainer" class="pt-2 flex flex-wrap items-center gap-2.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Overall Cinema Score -->
+                    <div class="shrink-0 bg-[#080808]/90 rounded-lg p-5 text-center min-w-[140px] border border-yellow-400/25">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1">CineDepth Score</p>
+                        <div class="text-4xl font-extrabold text-[#FACC15]" id="resOverallScore">9.4</div>
+                        <p class="text-[11px] text-zinc-500 mt-1">out of 10</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2) Vibe & Craft Meter -->
+            <div class="netflix-card rounded-xl p-5 sm:p-6">
+                <div class="flex items-center gap-2 mb-5">
+                    <span class="w-1 h-5 bg-[#FACC15] rounded-full"></span>
+                    <h3 class="text-base sm:text-lg font-bold text-white">Craft & Vibe Breakdown</h3>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-zinc-300 font-medium">Story Depth</span>
+                            <span id="scoreDepthText" class="text-[#FACC15] font-bold">0/10</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                            <div id="barDepth" class="h-full bg-[#FACC15] rounded-full progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-zinc-300 font-medium">Music Impact</span>
+                            <span id="scoreMusicText" class="text-[#FACC15] font-bold">0/10</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                            <div id="barMusic" class="h-full bg-[#FACC15] rounded-full progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-zinc-300 font-medium">Cinematography</span>
+                            <span id="scoreCinemaText" class="text-[#FACC15] font-bold">0/10</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                            <div id="barCinema" class="h-full bg-[#FACC15] rounded-full progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-zinc-300 font-medium">Rewatch Value</span>
+                            <span id="scoreRewatchText" class="text-[#FACC15] font-bold">0/10</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                            <div id="barRewatch" class="h-full bg-[#FACC15] rounded-full progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3) Netflix Underline Tabs -->
+            <div class="netflix-card rounded-xl overflow-hidden">
+                <div class="flex overflow-x-auto border-b border-white/10 px-4 sm:px-8 gap-6 no-scrollbar">
+                    <button onclick="switchTab('overview')" id="tabBtn-overview" class="tab-btn tab-active py-4 text-xs sm:text-sm flex items-center gap-2 transition whitespace-nowrap cursor-pointer border-b-[3px] border-transparent">
+                        <i data-lucide="book-open" class="w-4 h-4"></i> Overview & Plot
+                    </button>
+                    <button onclick="switchTab('theme')" id="tabBtn-theme" class="tab-btn py-4 text-xs sm:text-sm flex items-center gap-2 transition whitespace-nowrap cursor-pointer text-zinc-400 hover:text-white border-b-[3px] border-transparent">
+                        <i data-lucide="layers" class="w-4 h-4"></i> Theme & Depth
+                    </button>
+                    <button onclick="switchTab('music')" id="tabBtn-music" class="tab-btn py-4 text-xs sm:text-sm flex items-center gap-2 transition whitespace-nowrap cursor-pointer text-zinc-400 hover:text-white border-b-[3px] border-transparent">
+                        <i data-lucide="music" class="w-4 h-4"></i> Music & Songs
+                    </button>
+                    <button onclick="switchTab('catchy')" id="tabBtn-catchy" class="tab-btn py-4 text-xs sm:text-sm flex items-center gap-2 transition whitespace-nowrap cursor-pointer text-zinc-400 hover:text-white border-b-[3px] border-transparent">
+                        <i data-lucide="flame" class="w-4 h-4"></i> Catchy Elements
+                    </button>
+                    <button onclick="switchTab('editcut')" id="tabBtn-editcut" class="tab-btn py-4 text-xs sm:text-sm flex items-center gap-2 transition whitespace-nowrap cursor-pointer text-zinc-400 hover:text-white border-b-[3px] border-transparent">
+                        <i data-lucide="scissors" class="w-4 h-4"></i> Rewatch & Trailer Cut
+                    </button>
+                </div>
+
+                <!-- Tab Content Container -->
+                <div class="p-6 sm:p-8 min-h-[260px]">
+
+                    <!-- Tab 1: Overview & Plot -->
+                    <div id="tab-overview" class="tab-panel space-y-6">
+                        <div>
+                            <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-2">
+                                <i data-lucide="scroll-text" class="w-4 h-4"></i> Spoiler-Free Summary
+                            </h4>
+                            <p id="resSummary" class="text-zinc-200 leading-relaxed text-sm sm:text-base"></p>
+                        </div>
+                        <div class="border-t border-white/10 pt-5">
+                            <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-2">
+                                <i data-lucide="git-branch" class="w-4 h-4"></i> Core Narrative Flow
+                            </h4>
+                            <p id="resNarrative" class="text-zinc-300 leading-relaxed text-sm sm:text-base"></p>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Theme & Depth -->
+                    <div id="tab-theme" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                            <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2">Core Message & Philosophy</h4>
+                            <p id="resCoreMessage" class="text-zinc-200 text-sm leading-relaxed"></p>
+                        </div>
+                        <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                            <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2">Character Arcs</h4>
+                            <p id="resCharacterArcs" class="text-zinc-200 text-sm leading-relaxed"></p>
+                        </div>
+                        <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                            <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2">Symbolism & Metaphors</h4>
+                            <ul id="resSymbolism" class="list-disc list-inside text-zinc-200 text-sm space-y-1.5"></ul>
+                        </div>
+                        <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                            <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2">Hidden Details & Easter Eggs</h4>
+                            <ul id="resHiddenDetails" class="list-disc list-inside text-zinc-200 text-sm space-y-1.5"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Music & Songs -->
+                    <div id="tab-music" class="tab-panel hidden space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2">BGM Mood & Atmosphere</h4>
+                                <p id="resBgmMood" class="text-zinc-200 text-sm leading-relaxed"></p>
+                            </div>
+                            <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2">Music Director's Touch</h4>
+                                <p id="resComposerTouch" class="text-zinc-200 text-sm leading-relaxed"></p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                            <div>
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-3">Standout Songs & Tracks</h4>
+                                <div id="resSongs" class="space-y-2.5"></div>
+                            </div>
+                            <div>
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-3">Lyric Highlights</h4>
+                                <p id="resLyrics" class="text-zinc-200 text-sm leading-relaxed bg-[#181818] p-4 rounded-lg border border-white/5"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Catchy Elements -->
+                    <div id="tab-catchy" class="tab-panel hidden space-y-6">
+                        <div>
+                            <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-3 flex items-center gap-2">
+                                <i data-lucide="quote" class="w-4 h-4"></i> Best Dialogues
+                            </h4>
+                            <div id="resDialogues" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+                            <div class="bg-[#FACC15]/10 rounded-lg p-5 border border-[#FACC15]/25">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2">Interval / Climax Highlights</h4>
+                                <p id="resIntervalClimax" class="text-zinc-200 text-sm leading-relaxed"></p>
+                            </div>
+                            <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2">Theater-Worthy Moments</h4>
+                                <ul id="resTheaterMoments" class="list-disc list-inside text-zinc-200 text-sm space-y-1.5"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 5: Rewatch & Trailer Cut -->
+                    <div id="tab-editcut" class="tab-panel hidden space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                            <div>
+                                <h4 class="text-white font-bold text-base flex items-center gap-2">
+                                    <i data-lucide="scissors" class="w-4 h-4 text-[#FACC15]"></i>
+                                    Rewatch Radar & Fan Trailer Cut Sheet
+                                </h4>
+                                <p class="text-xs text-zinc-400 mt-0.5">Foreshadowing clues to spot on rewatch + beat-by-beat blueprint to cut your own trailer.</p>
+                            </div>
+                            <button type="button" onclick="copyTrailerSheet()" id="copyCutBtn" class="px-3.5 py-2 rounded-md bg-[#FACC15] hover:bg-[#EAB308] text-black text-xs font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer self-start sm:self-auto">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span id="copyCutBtnText">Copy Cut Sheet</span>
+                            </button>
+                        </div>
+
+                        <!-- Rewatch Radar -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> Rewatch Foreshadowing & Callbacks
+                                </h4>
+                                <ul id="resRewatchClues" class="list-disc list-inside text-zinc-200 text-sm space-y-1.5"></ul>
+                            </div>
+                            <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                                    <i data-lucide="pause-circle" class="w-3.5 h-3.5"></i> Pause-Worthy Visual Cues
+                                </h4>
+                                <ul id="resPauseMoments" class="list-disc list-inside text-zinc-200 text-sm space-y-1.5"></ul>
+                            </div>
+                        </div>
+
+                        <!-- Trailer Cut Blueprint -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-[#141414] rounded-lg p-4 border border-[#FACC15]/25">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-1.5">Recommended Edit Track / BGM</h4>
+                                <p id="resTrailerMusic" class="text-zinc-200 text-sm leading-relaxed"></p>
+                            </div>
+                            <div class="bg-[#141414] rounded-lg p-4 border border-[#FACC15]/25">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-1.5">Cut Pacing & Rhythm</h4>
+                                <p id="resTrailerPacing" class="text-zinc-200 text-sm leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2.5">3-Act Trailer Cut Beats</h4>
+                                <div id="resTrailerBeats" class="space-y-2.5"></div>
+                            </div>
+                            <div class="bg-[#181818] rounded-lg p-5 border border-white/5">
+                                <h4 class="text-[#FACC15] font-bold text-xs uppercase tracking-wider mb-2.5">Money Shots & Dialogue Stingers</h4>
+                                <ul id="resTrailerShots" class="list-disc list-inside text-zinc-200 text-sm space-y-1.5"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- API Key Modal -->
+    <div id="apiKeyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="netflix-card rounded-xl max-w-md w-full p-6 space-y-4 border border-white/15">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="key" class="w-5 h-5 text-[#FACC15]"></i>
+                    Gemini API Key
+                </h3>
+                <button type="button" onclick="closeApiKeyModal()" class="text-zinc-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+                Enter your Google Gemini API key to analyze any movie live. Your key is saved only in your browser's <code class="text-white">localStorage</code>.
+            </p>
+            <input
+                type="password"
+                id="apiKeyInput"
+                placeholder="AIza..."
+                class="w-full bg-[#080808] border border-white/15 focus:border-[#FACC15] rounded-md px-4 py-2.5 text-sm text-white outline-none"
+            >
+            <div class="flex items-center justify-between gap-2 pt-2">
+                <button type="button" onclick="clearApiKey()" class="text-xs text-zinc-400 hover:text-[#FACC15] transition cursor-pointer">
+                    Clear Key (Use Demo)
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-md text-xs text-zinc-300 bg-white/10 hover:bg-white/15 transition cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-md text-xs font-extrabold bg-[#FACC15] hover:bg-[#EAB308] text-black transition cursor-pointer">
+                        Save Key
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-white/5 py-6 text-center text-xs text-zinc-500">
+        CineDepth AI • Idea by <span class="text-zinc-300 font-medium">Siva Script and Cuts</span> • Netflix-Inspired Cinema Edition
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

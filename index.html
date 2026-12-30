@@ -517,6 +517,34 @@
         </div>
     </div>
 
+    <!-- Stream & Watch Modal -->
+    <div id="streamModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="netflix-card rounded-xl max-w-lg w-full p-6 space-y-5 border border-yellow-400/25">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="play-circle" class="w-5 h-5 text-[#FACC15]"></i>
+                        Stream <span id="streamModalTitle" class="text-[#FACC15]">Movie</span>
+                    </h3>
+                    <p class="text-xs text-zinc-400 mt-0.5">Official OTT platforms & live streaming availability</p>
+                </div>
+                <button type="button" onclick="closeStreamModal()" class="text-zinc-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">Detected OTT Platforms</p>
+                <div id="streamModalPlatforms" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <div class="border-t border-white/10 pt-4">
+                <p class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">More Streaming & Live Availability</p>
+                <div id="streamModalMore" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="w-full border-t border-white/5 py-6 text-center text-xs text-zinc-500">
         CineDepth AI • Idea by <span class="text-zinc-300 font-medium">Siva Script and Cuts</span> • Netflix-Inspired Cinema Edition

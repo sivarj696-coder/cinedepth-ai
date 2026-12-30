@@ -832,12 +832,20 @@ function renderOttLinks(movieTitle, ott, year) {
     container.innerHTML = '';
 
     const cleanYear = year && year !== '—' ? ` ${year}` : '';
+
+    const streamBtn = document.createElement('button');
+    streamBtn.type = 'button';
+    streamBtn.onclick = () => openStreamModal(movieTitle, ott, year);
+    streamBtn.className = 'text-xs px-4 py-2 rounded-md bg-[#FACC15] hover:bg-[#EAB308] text-black font-extrabold inline-flex items-center gap-1.5 transition shadow-md cursor-pointer';
+    streamBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>Stream Now</span>`;
+    container.appendChild(streamBtn);
+
     const trailerBtn = document.createElement('a');
     trailerBtn.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${movieTitle || ''}${cleanYear} official trailer`)}`;
     trailerBtn.target = '_blank';
     trailerBtn.rel = 'noopener noreferrer';
     trailerBtn.className = 'text-xs px-4 py-2 rounded-md bg-white hover:bg-zinc-200 text-black font-bold inline-flex items-center gap-1.5 transition shadow-md';
-    trailerBtn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i><span>Watch Trailer</span>`;
+    trailerBtn.innerHTML = `<i data-lucide="youtube" class="w-3.5 h-3.5"></i><span>Watch Trailer</span>`;
     container.appendChild(trailerBtn);
 
     const label = document.createElement('span');
@@ -863,6 +871,55 @@ function renderOttLinks(movieTitle, ott, year) {
     justWatch.className = 'text-xs px-3 py-2 rounded-md bg-white/5 hover:bg-white/15 text-zinc-300 border border-white/10 font-medium inline-flex items-center gap-1.5 transition';
     justWatch.innerHTML = `<span>Check JustWatch</span><i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>`;
     container.appendChild(justWatch);
+}
+
+function openStreamModal(movieTitle, ott, year) {
+    document.getElementById('streamModalTitle').textContent = movieTitle || 'Movie';
+    const platformsEl = document.getElementById('streamModalPlatforms');
+    const moreEl = document.getElementById('streamModalMore');
+    platformsEl.innerHTML = '';
+    moreEl.innerHTML = '';
+
+    const platforms = ott?.platforms || [];
+    if (platforms.length === 0) {
+        platformsEl.innerHTML = '<p class="text-xs text-zinc-400 col-span-2">No specific OTT detected — check the streaming links below.</p>';
+    } else {
+        platforms.forEach(platform => {
+            const a = document.createElement('a');
+            a.href = getOttSearchUrl(platform, movieTitle);
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'flex items-center justify-between px-4 py-3 rounded-lg bg-[#181818] hover:bg-[#222222] border border-yellow-400/25 text-sm font-semibold text-white transition';
+            a.innerHTML = `<span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#FACC15]"></span>${escapeHtml(platform)}</span><i data-lucide="external-link" class="w-4 h-4 text-[#FACC15]"></i>`;
+            platformsEl.appendChild(a);
+        });
+    }
+
+    const q = encodeURIComponent(movieTitle || '');
+    const qYear = encodeURIComponent(`${movieTitle || ''}${year && year !== '—' ? ' ' + year : ''}`);
+    const moreLinks = [
+        { name: 'YouTube Movies / Free', url: `https://www.youtube.com/results?search_query=${qYear}+full+movie` },
+        { name: 'MX Player', url: `https://www.mxplayer.in/search?q=${q}` },
+        { name: 'JustWatch (All OTTs)', url: `https://www.justwatch.com/in/search?q=${q}` },
+        { name: 'Google Watch Now', url: `https://www.google.com/search?q=watch+${qYear}+online` }
+    ];
+
+    moreLinks.forEach(item => {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'flex items-center justify-between px-4 py-2.5 rounded-lg bg-[#181818] hover:bg-[#222222] border border-white/10 text-xs font-medium text-zinc-200 transition';
+        a.innerHTML = `<span>${escapeHtml(item.name)}</span><i data-lucide="external-link" class="w-3.5 h-3.5 text-zinc-400"></i>`;
+        moreEl.appendChild(a);
+    });
+
+    document.getElementById('streamModal').classList.remove('hidden');
+    lucide.createIcons();
+}
+
+function closeStreamModal() {
+    document.getElementById('streamModal').classList.add('hidden');
 }
 
 function applyMovieTitleStyle(el, data) {
